@@ -273,7 +273,10 @@ final class Orders extends AbstractResource
      * when the hub scale last measured the carton. `measured_at` null means
      * nothing has been measured yet and the numbers are still what you declared.
      *
-     * Also: `consolidation` (`required`, `consolidated_at`, `package_sealed_at`),
+     * Also: `consolidation` (`required`, `consolidated_at`, `package_sealed_at`,
+     * and the group's `master_order_id` / `master_tracking_number` /
+     * `group_order_ids` — the order every status is reported under after
+     * packing; null / null / [] while the order is not grouped),
      * `delivery` (`type`, address fields, `region`, `parent_region`, `pudo`),
      * `declared_value` + `currency`, `created_at`, `cancelled_at`, `cancel_reason`.
      * The recipient's own contact details are deliberately not returned.

@@ -4,6 +4,25 @@ All notable changes to the Starmile Partner SDK are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.6.0] - 2026-11-30
+
+### Added
+
+- **The consolidation master on v2.** After a consolidation is packed, every
+  status is reported under ONE order of the group (the master), and the master
+  is the group's first order in Starmile, not one you can pick from your
+  references. Now:
+  - every `consolidated` row of `$starmile->v2()->statusPool()` (the master's
+    own included) carries `consolidation` with `master_order_id` (yours),
+    `master_tracking_number` (ours) and `group_order_ids` (your references of
+    every order in the carton, master included); it is `null` on every other
+    row;
+  - `$starmile->v2()->orders()->detail()` returns the same three fields in its
+    `consolidation` block (`null` / `null` / `[]` while the order is not
+    grouped).
+
+  Rows recorded before this release carry it too. v1 is unchanged.
+
 ## [7.5.1] - 2026-11-18
 
 ### Fixed

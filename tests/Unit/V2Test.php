@@ -4,6 +4,7 @@ namespace Starmile\PartnerSdk\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Starmile\PartnerSdk\Client;
+use Starmile\PartnerSdk\Enum\OrderStatus;
 use Starmile\PartnerSdk\Enum\Scope;
 use Starmile\PartnerSdk\Configuration;
 use Starmile\PartnerSdk\Tests\Support\FakeHttpClient;
@@ -65,6 +66,32 @@ final class V2Test extends TestCase
 
         $last = $http->lastRequest();
         $this->assertStringContainsString('/api/v2/partner/changes', $last['url']);
+    }
+
+    public function testStatusPoolHandsOverTheConsolidationMaster()
+    {
+        $group = array(
+            'master_order_id' => 'BF-1-2',
+            'master_tracking_number' => 'CMX7287468806',
+            'group_order_ids' => array('BF-1-2', 'BF-1-1'),
+        );
+
+        $http = new FakeHttpClient();
+        $http->queueJson(200, array('access_token' => 'tok', 'expires_in' => 3600));
+        $http->queueJson(200, array(
+            'data' => array(
+                array('cursor' => 20, 'tracking_number' => 'CMX3278584145', 'order_id' => 'BF-1-1', 'item_id' => null, 'status' => 'received_at_hub', 'consolidation' => null),
+                array('cursor' => 21, 'tracking_number' => 'CMX3278584145', 'order_id' => 'BF-1-1', 'item_id' => null, 'status' => OrderStatus::CONSOLIDATED, 'consolidation' => $group),
+            ),
+            'next_cursor' => 21,
+            'has_more' => false,
+        ));
+
+        $rows = iterator_to_array($this->client($http)->v2()->statusPool()->each(0));
+
+        $this->assertNull($rows[0]['consolidation']);
+        $this->assertSame($group, $rows[1]['consolidation']);
+        $this->assertSame('BF-1-2', $rows[1]['consolidation']['master_order_id']);
     }
 
     public function testAddItemPostsToTheV2ItemsCollection()
@@ -216,6 +243,15 @@ final class V2Test extends TestCase
             'tracking_number' => 'CMX0000012345',
             'order_id' => 'PO-10294',
             'status' => 'sorted',
+            // The group's master: the order every status is reported under after packing.
+            'consolidation' => array(
+                'required' => true,
+                'consolidated_at' => '2026-10-03T09:10:00+00:00',
+                'package_sealed_at' => '2026-10-03T09:12:00+00:00',
+                'master_order_id' => 'PO-10294',
+                'master_tracking_number' => 'CMX0000012345',
+                'group_order_ids' => array('PO-10294', 'PO-10295'),
+            ),
             // ORDER-LEVEL: the carton's numbers, and when the scale last saw it.
             'dimensions' => array(
                 'weight_grams' => 2350,
@@ -238,6 +274,8 @@ final class V2Test extends TestCase
         $detail = $this->client($http)->v2()->orders()->detail('PO-10294');
 
         $this->assertSame('sorted', $detail['status']);
+        $this->assertSame('PO-10294', $detail['consolidation']['master_order_id']);
+        $this->assertSame(array('PO-10294', 'PO-10295'), $detail['consolidation']['group_order_ids']);
         $this->assertSame(4000, $detail['dimensions']['chargeable_weight_grams']);
         $this->assertSame('BOX-1', $detail['items'][0]['item_id']);
         $this->assertArrayNotHasKey('status', $detail['items'][0]);

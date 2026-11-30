@@ -28,7 +28,7 @@ use Starmile\PartnerSdk\Retry\RetryPolicy;
 final class Client
 {
     /** The SDK version (sent in the User-Agent). */
-    const VERSION = '7.5.1';
+    const VERSION = '7.6.0';
 
     /** @var Configuration */
     private $configuration;

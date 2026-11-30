@@ -377,6 +377,17 @@ $starmile->v2()->orders()->split('PO-1001', ['BOX-2', 'BOX-3'], 'PO-1001-B', 'sh
 
 foreach ($starmile->v2()->statusPool()->each(0) as $change) {
     // $change['order_id'] is YOUR reference on v2.
+
+    if ($change['status'] === \Starmile\PartnerSdk\Enum\OrderStatus::CONSOLIDATED) {
+        // Packed into one carton with other orders of yours. From now on every
+        // status is reported under the group's MASTER only; this order gets
+        // `delivered` when the master is delivered. The master is the group's
+        // first order in Starmile, so read it here rather than guessing.
+        $master = $change['consolidation']['master_order_id'];            // e.g. "PO-1001"
+        $carton = $change['consolidation']['master_tracking_number'];     // ours
+        $group  = $change['consolidation']['group_order_ids'];            // your refs, master included
+    }
+    // `consolidation` is null on every row that is not `consolidated`.
 }
 ```
 
@@ -415,7 +426,7 @@ foreach ($order['items'] as $item) {
 | `tracking_number`, `order_id`, `status` | Ours, yours, and the order's current status (the v2 status-pool vocabulary) |
 | `created_at`, `cancelled_at`, `cancel_reason` | ISO 8601 timestamps; the cancel fields are null while the order is live |
 | `origin_country`, `destination_country` | ISO 3166-1 alpha-2 |
-| `consolidation` | `required`, `consolidated_at`, `package_sealed_at` |
+| `consolidation` | `required`, `consolidated_at`, `package_sealed_at`, and the group's `master_order_id` (yours) / `master_tracking_number` (ours) / `group_order_ids` (your refs, master included) — null / null / `[]` while the order is not grouped |
 | `delivery` | `type` (`home` / `pudo` / `locker`), `address`, `address_first`, `address_second`, `zip`, `notes`, `region`, `parent_region` as you sent them, and `pudo { id, name }` for a PUDO order |
 | `declared_value`, `currency` | The order's declared value as you sent it |
 | `dimensions` | `weight_grams` (actual), `volumetric_weight_grams`, `chargeable_weight_grams`, `length_mm`, `width_mm`, `height_mm`, `volume_cm3`, `measured_at` |
