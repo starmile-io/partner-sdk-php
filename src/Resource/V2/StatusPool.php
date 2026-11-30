@@ -21,6 +21,16 @@ use Starmile\PartnerSdk\Resource\AbstractResource;
  *     and the item reference `item_id` (v1: external_id).
  *
  * The status VOCABULARY is identical to v1, including the customs strings.
+ *
+ * CONSOLIDATION: when several of your orders are packed into one carton, each
+ * gets a `consolidated` row, and from then on every status is reported under
+ * ONE order of the group only — the master — while the others get `delivered`
+ * when the master is delivered. The master is the group's first order in
+ * Starmile, so it cannot be worked out from your references: every
+ * `consolidated` row (the master's own included) carries
+ * `consolidation => ['master_order_id' => your ref, 'master_tracking_number' =>
+ * ours, 'group_order_ids' => [your refs, master included]]`. On every other row
+ * `consolidation` is null. A packed group is final.
  */
 final class StatusPool extends AbstractResource
 {
