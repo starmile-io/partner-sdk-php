@@ -4,6 +4,21 @@ All notable changes to the Starmile Partner SDK are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.7.0] - 2026-12-15
+
+### Added
+
+- **`Reason::REPEAT_INSPECTION`** (`repeat_inspection`) — a `customs_hold`
+  raised because customs recalled a parcel it had already released, to inspect
+  it again.
+
+### Changed
+
+- **A `customs_hold` can now arrive at any point before `delivered`** — after a
+  sort, or even while the parcel is out for delivery — and an order can be held
+  more than once over its journey. Nothing in the SDK changes shape; if your
+  integration assumed a hold only happens during clearance, revisit that.
+
 ## [7.6.0] - 2026-11-30
 
 ### Added
