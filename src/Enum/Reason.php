@@ -42,6 +42,12 @@ final class Reason
     /** Customs hold: the box arrived with damaged packaging. */
     const DAMAGED_PACKAGING = 'damaged_packaging';
 
+    /**
+     * Customs hold: customs recalled a parcel it had already released, to
+     * inspect it again. Such a hold can arrive at any point before delivery.
+     */
+    const REPEAT_INSPECTION = 'repeat_inspection';
+
     /** Customs hold: any other reason — `reason_detail` carries the explanation. */
     const OTHER = 'other';
 

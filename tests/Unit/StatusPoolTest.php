@@ -261,4 +261,9 @@ final class StatusPoolTest extends TestCase
         $this->assertSame('damaged_packaging', Reason::DAMAGED_PACKAGING);
         $this->assertSame('other', Reason::OTHER);
     }
+
+    public function testCustomsHoldReasonsIncludeRepeatInspection()
+    {
+        $this->assertSame('repeat_inspection', Reason::REPEAT_INSPECTION);
+    }
 }
