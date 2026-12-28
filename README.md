@@ -76,7 +76,9 @@ scopes on your credential.
 | `$starmile->events()`   | `events:transport`, `events:pudo`, `events:customs`, `leg:handoff`| `POST /api/v1/partner/events` |
 
 The same four groups exist on **API v2** under `$starmile->v2()` — see
-[API v2 — items / items](#api-v2--items--items). v2 adds three more:
+[API v2 — items / items](#api-v2--items--items). v2 adds four more:
+`$starmile->v2()->catalogue()->pudoPoints()` (`catalogue:read`,
+`GET /api/v2/pudo-points`),
 `$starmile->v2()->orders()->detail()` (`orders:read`,
 `GET /api/v2/orders/detail`),
 `$starmile->v2()->orders()->deliveryCode()` (`delivery_code:read`,
@@ -388,6 +390,25 @@ foreach ($starmile->v2()->statusPool()->each(0) as $change) {
         $group  = $change['consolidation']['group_order_ids'];            // your refs, master included
     }
     // `consolidation` is null on every row that is not `consolidated`.
+}
+```
+
+### PUDO points (v2)
+
+The PUDO points you may send as `pudo_id` with a Pudo Delivery service — the
+active points of your contracted Pudo Delivery services' destinations that are
+shown to you. Scope: `catalogue:read` (a sender default — your existing
+credential already holds it). Refresh it regularly (daily is plenty): points
+open and close.
+
+```php
+$points  = $starmile->v2()->catalogue()->pudoPoints();             // every point you may use
+$points  = $starmile->v2()->catalogue()->pudoPoints(19);           // only service 19's points
+$lockers = $starmile->v2()->catalogue()->pudoPoints(null, 'locker');
+
+foreach ($points as $point) {
+    // Send either as pudo_id: the numeric id or the public code (CMX-P…).
+    echo $point['id'], ' ', $point['code'], ' ', $point['name'], ' — ', $point['address'];
 }
 ```
 

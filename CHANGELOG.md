@@ -4,6 +4,19 @@ All notable changes to the Starmile Partner SDK are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.7.0] - 2026-12-25
+
+### Added
+
+- **The PUDO point directory on v2.** `$starmile->v2()->catalogue()->pudoPoints()`
+  reads `GET /api/v2/pudo-points`: the active PUDO points you may send as
+  `pudo_id` with a Pudo Delivery service, each with `id`, `code` (`CMX-P…`),
+  `name`, `kind` (`pudo` | `locker`), `operated_by` (`own` | `partner`),
+  `country`, `region`, `address`, `latitude`, `longitude`, `phone`,
+  `business_hours`, `storage_days` and the `service_ids` it is valid for.
+  Narrow it with a service id and/or a kind. Scope `catalogue:read`, which every
+  sender credential already holds. v2-only — there is no v1 twin.
+
 ## [7.6.0] - 2026-11-30
 
 ### Added

@@ -21,7 +21,7 @@ final class Scope
     /** Cancel an order before it is in custody — POST /api/v1/orders/{order}/cancel. */
     const ORDERS_CANCEL = 'orders:cancel';
 
-    /** Read the catalogue — GET /api/v1/services and GET /api/v1/rates. */
+    /** Read the catalogue — services and rates (v1/v2) and GET /api/v2/pudo-points. */
     const CATALOGUE_READ = 'catalogue:read';
 
     /** Poll the status pool — GET /api/v1/partner/changes. */

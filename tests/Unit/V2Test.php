@@ -189,6 +189,37 @@ final class V2Test extends TestCase
         $this->assertStringContainsString('/api/v2/partner/events', $eventsUrl['url']);
     }
 
+    public function testPudoPointsReadTheV2DirectoryAndPassTheFilters()
+    {
+        $http = new FakeHttpClient();
+        $http->queueJson(200, array('access_token' => 'tok', 'expires_in' => 3600));
+        $http->queueJson(200, array('data' => array(array(
+            'id' => 427,
+            'code' => 'CMX-P6126902',
+            'name' => 'Nizami PUDO',
+            'kind' => 'pudo',
+            'operated_by' => 'own',
+            'country' => 'AZ',
+            'service_ids' => array(19),
+        ))));
+        $http->queueJson(200, array('data' => array()));
+
+        $client = $this->client($http);
+        $points = $client->v2()->catalogue()->pudoPoints();
+
+        $this->assertSame(427, $points[0]['id']);
+        $this->assertSame('CMX-P6126902', $points[0]['code']);
+        $plain = $http->lastRequest();
+        $this->assertSame('GET', $plain['method']);
+        $this->assertStringContainsString('/api/v2/pudo-points', $plain['url']);
+        $this->assertStringNotContainsString('service_id', $plain['url']);
+
+        $this->assertSame(array(), $client->v2()->catalogue()->pudoPoints(19, 'locker'));
+        $narrowed = $http->lastRequest();
+        $this->assertStringContainsString('service_id=19', $narrowed['url']);
+        $this->assertStringContainsString('kind=locker', $narrowed['url']);
+    }
+
     public function testDeliveryCodeIsAddressedByYourOwnOrderReference()
     {
         $http = new FakeHttpClient();
