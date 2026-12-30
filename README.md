@@ -515,7 +515,10 @@ $return = $starmile->v2()->returns()->create(array(
     'region'              => 'NASIMI',
     'products'            => array(array('name' => 'Sneakers', 'quantity' => 1)),
     // optional: customer_email, pickup_address_second, zip, notes,
-    //           original_tracking_number
+    //           original_tracking_number,
+    //           return_method (Returns::METHOD_COURIER — the default — or
+    //           Returns::METHOD_PUDO_DROPOFF: the customer brings the box to a
+    //           PUDO point and no courier is assigned)
 ));
 
 echo $return['tracking_number']; // ours
@@ -530,7 +533,9 @@ home-delivery order's; an unmapped one is accepted with `region_status` =
 `return_id`: `return_requested` → `courier_assigned` → `out_for_pickup` →
 `picked_up_return` → … → `received_at_destination_hub_return`
 (`pickup_failed` when a collection attempt fails; the `OrderStatus` constants
-carry every value).
+carry every value). A `pudo_dropoff` request skips the courier steps:
+`return_requested` → `received_at_transfer_hub_return` (a PUDO point took it in)
+→ … → `received_at_destination_hub_return`.
 
 **Migrating from v1:** v1 and v2 are separate contracts served in parallel —
 pick one per integration. The v2 status-pool cursor is a **new id space**: a

@@ -14,6 +14,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `return_id` (a repeat answers `duplicate` = true); `return_id` shares one
   namespace with your `order_id`s. When `original_tracking_number` is one of
   your Starmile boxes, the response carries its `return_tracking_number`.
+  `return_method` picks how the box reaches us: `Returns::METHOD_COURIER` (the
+  default — a courier collects it) or `Returns::METHOD_PUDO_DROPOFF` (the
+  customer brings it to any PUDO point; no courier is assigned, and the status
+  goes from `return_requested` straight to `received_at_transfer_hub_return`).
+  The response echoes `return_method`.
 - **Return statuses** on `OrderStatus` — `RETURN_REQUESTED` through
   `RECEIVED_AT_DESTINATION_HUB_RETURN` — as the v2 status pool reports them
   (a failed collection is the existing `PICKUP_FAILED`).

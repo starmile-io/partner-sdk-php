@@ -7,6 +7,7 @@ use Starmile\PartnerSdk\Client;
 use Starmile\PartnerSdk\Enum\OrderStatus;
 use Starmile\PartnerSdk\Enum\Scope;
 use Starmile\PartnerSdk\Configuration;
+use Starmile\PartnerSdk\Resource\V2\Returns;
 use Starmile\PartnerSdk\Tests\Support\FakeHttpClient;
 
 final class V2Test extends TestCase
@@ -79,6 +80,38 @@ final class V2Test extends TestCase
         $this->assertSame('POST', $last['method']);
         $this->assertStringContainsString('/api/v2/returns', $last['url']);
         $this->assertSame('RET-1001', $http->lastJsonBody()['return_id']);
+    }
+
+    public function testReturnsCreateSendsThePudoDropoffMethod()
+    {
+        $http = new FakeHttpClient();
+        $http->queueJson(200, array('access_token' => 'tok', 'expires_in' => 3600));
+        $http->queueJson(201, array('data' => array(
+            'tracking_number' => 'STM000778',
+            'return_id' => 'RET-1002',
+            'status' => 'return_requested',
+            'duplicate' => false,
+            'region_status' => 'mapped',
+            'return_method' => 'pudo_dropoff',
+            'original_tracking_number' => null,
+            'return_tracking_number' => null,
+        )));
+
+        $created = $this->client($http)->v2()->returns()->create(array(
+            'return_id' => 'RET-1002',
+            'customer_first_name' => 'Ali',
+            'customer_last_name' => 'Mammadov',
+            'customer_phone' => '+994501234567',
+            'pickup_address' => 'Nizami st. 10',
+            'parent_region' => 'AZ',
+            'region' => 'NASIMI',
+            'return_method' => Returns::METHOD_PUDO_DROPOFF,
+            'products' => array(array('name' => 'Sneakers', 'quantity' => 1)),
+        ));
+
+        $this->assertSame('pudo_dropoff', $http->lastJsonBody()['return_method']);
+        $this->assertSame(Returns::METHOD_PUDO_DROPOFF, $created['return_method']);
+        $this->assertSame('courier', Returns::METHOD_COURIER);
     }
 
     public function testStatusPoolPollsTheV2PathAndPages()

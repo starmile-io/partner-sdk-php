@@ -15,6 +15,12 @@ use Starmile\PartnerSdk\Resource\AbstractResource;
  */
 final class Returns extends AbstractResource
 {
+    /** `return_method`: a courier collects the box at the pickup address (the default). */
+    const METHOD_COURIER = 'courier';
+
+    /** `return_method`: the customer brings the box to any PUDO point — no courier is assigned. */
+    const METHOD_PUDO_DROPOFF = 'pudo_dropoff';
+
     /**
      * Create a return request. Idempotent on your `return_id`: re-sending one
      * you already used replays the original request with HTTP 200 and
@@ -25,8 +31,9 @@ final class Returns extends AbstractResource
      *        `customer_last_name`, `customer_phone`, `pickup_address`, `region`,
      *        `parent_region`, `products[]` (`name`, `quantity`) — plus optional
      *        `customer_email`, `pickup_address_second`, `zip`, `notes`,
-     *        `original_tracking_number`
-     * @return array{tracking_number: string, return_id: string, status: string, duplicate: bool, region_status: string, original_tracking_number: ?string, return_tracking_number: ?string}
+     *        `return_method` (self::METHOD_COURIER, the default, or
+     *        self::METHOD_PUDO_DROPOFF), `original_tracking_number`
+     * @return array{tracking_number: string, return_id: string, status: string, duplicate: bool, region_status: string, return_method: string, original_tracking_number: ?string, return_tracking_number: ?string}
      */
     public function create(array $return)
     {
