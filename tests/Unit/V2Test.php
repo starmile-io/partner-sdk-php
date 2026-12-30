@@ -46,6 +46,41 @@ final class V2Test extends TestCase
         $this->assertSame('BOX-1', $body['items'][0]['item_id']);
     }
 
+    public function testReturnsCreatePostsTheRequestToTheV2ReturnsPathAndUnwrapsData()
+    {
+        $http = new FakeHttpClient();
+        $http->queueJson(200, array('access_token' => 'tok', 'expires_in' => 3600));
+        $http->queueJson(201, array('data' => array(
+            'tracking_number' => 'STM000777',
+            'return_id' => 'RET-1001',
+            'status' => 'return_requested',
+            'duplicate' => false,
+            'region_status' => 'mapped',
+            'original_tracking_number' => null,
+            'return_tracking_number' => null,
+        )));
+
+        $created = $this->client($http)->v2()->returns()->create(array(
+            'return_id' => 'RET-1001',
+            'customer_first_name' => 'Ali',
+            'customer_last_name' => 'Mammadov',
+            'customer_phone' => '+994501234567',
+            'pickup_address' => 'Nizami st. 10',
+            'parent_region' => 'AZ',
+            'region' => 'NASIMI',
+            'products' => array(array('name' => 'Sneakers', 'quantity' => 1)),
+        ));
+
+        $this->assertSame('STM000777', $created['tracking_number']);
+        $this->assertSame(OrderStatus::RETURN_REQUESTED, $created['status']);
+        $this->assertFalse($created['duplicate']);
+
+        $last = $http->lastRequest();
+        $this->assertSame('POST', $last['method']);
+        $this->assertStringContainsString('/api/v2/returns', $last['url']);
+        $this->assertSame('RET-1001', $http->lastJsonBody()['return_id']);
+    }
+
     public function testStatusPoolPollsTheV2PathAndPages()
     {
         $http = new FakeHttpClient();

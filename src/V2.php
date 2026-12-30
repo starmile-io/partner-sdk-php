@@ -5,6 +5,7 @@ namespace Starmile\PartnerSdk;
 use Starmile\PartnerSdk\Resource\V2\Catalogue;
 use Starmile\PartnerSdk\Resource\V2\Events;
 use Starmile\PartnerSdk\Resource\V2\Orders;
+use Starmile\PartnerSdk\Resource\V2\Returns;
 use Starmile\PartnerSdk\Resource\V2\StatusPool;
 
 /**
@@ -39,6 +40,9 @@ final class V2
 
     /** @var Orders|null */
     private $orders;
+
+    /** @var Returns|null */
+    private $returns;
 
     /** @var StatusPool|null */
     private $statusPool;
@@ -78,6 +82,21 @@ final class V2
         }
 
         return $this->orders;
+    }
+
+    /**
+     * Domestic return requests — collect a box from your customer
+     * (scope: orders:create).
+     *
+     * @return Returns
+     */
+    public function returns()
+    {
+        if ($this->returns === null) {
+            $this->returns = new Returns($this->connection);
+        }
+
+        return $this->returns;
     }
 
     /**

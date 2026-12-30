@@ -76,4 +76,18 @@ final class OrderStatus
     const PARCEL_RACKED_AT_PUDO = 'parcel_racked_at_pudo';
     const PARCEL_STUFFED_AT_PUDO = 'parcel_stuffed_at_pudo';
     const UNDELIVERED = 'undelivered';
+
+    // Domestic return requests (v2 — POST /api/v2/returns). PICKUP_FAILED above
+    // is reused for a failed collection attempt.
+    const RETURN_REQUESTED = 'return_requested';
+    const COURIER_ASSIGNED = 'courier_assigned';
+    const OUT_FOR_PICKUP = 'out_for_pickup';
+    const PICKED_UP_RETURN = 'picked_up_return';
+    const IN_TRANSIT_TO_HUB_RETURNS = 'in_transit_to_hub_returns';
+    const IN_TRANSIT_TO_TRANSFER_HUB_RETURN = 'in_transit_to_transfer_hub_return';
+    const RECEIVED_AT_TRANSFER_HUB_RETURN = 'received_at_transfer_hub_return';
+    const DISPATCHED_FROM_TRANSFER_HUB_RETURN = 'dispatched_from_transfer_hub_return';
+    const RECEIVED_BY_TMS_RETURN = 'received_by_tms_return';
+    const IN_TRANSIT_TO_DESTINATION_HUB_RETURNS = 'in_transit_to_destination_hub_returns';
+    const RECEIVED_AT_DESTINATION_HUB_RETURN = 'received_at_destination_hub_return';
 }

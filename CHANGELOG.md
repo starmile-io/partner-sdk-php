@@ -4,6 +4,20 @@ All notable changes to the Starmile Partner SDK are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.7.0] - 2026-12-30
+
+### Added
+
+- **Domestic return requests.** `$starmile->v2()->returns()->create(...)` sends
+  `POST /api/v2/returns` (scope `orders:create`): ask Starmile to collect a box
+  from your customer's door and bring it to the central hub. Idempotent on your
+  `return_id` (a repeat answers `duplicate` = true); `return_id` shares one
+  namespace with your `order_id`s. When `original_tracking_number` is one of
+  your Starmile boxes, the response carries its `return_tracking_number`.
+- **Return statuses** on `OrderStatus` — `RETURN_REQUESTED` through
+  `RECEIVED_AT_DESTINATION_HUB_RETURN` — as the v2 status pool reports them
+  (a failed collection is the existing `PICKUP_FAILED`).
+
 ## [7.6.0] - 2026-11-30
 
 ### Added

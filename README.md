@@ -82,7 +82,8 @@ The same four groups exist on **API v2** under `$starmile->v2()` — see
 `$starmile->v2()->orders()->deliveryCode()` (`delivery_code:read`,
 `GET /api/v2/orders/delivery-code`) and
 `$starmile->v2()->orders()->proofOfDelivery()` (`pod:read`,
-`GET /api/v2/orders/pod`).
+`GET /api/v2/orders/pod`), plus `$starmile->v2()->returns()->create()`
+(`orders:create`, `POST /api/v2/returns`).
 
 ### Catalogue
 
@@ -497,6 +498,39 @@ The status codes are not interchangeable:
 
 A **partly** delivered order still returns its document, with the remaining boxes
 listed under "Not yet delivered".
+
+### Return requests (v2)
+
+Ask us to collect a box from your customer's door and bring it to the central
+hub. Scope: `orders:create`.
+
+```php
+$return = $starmile->v2()->returns()->create(array(
+    'return_id'           => 'RET-1001',
+    'customer_first_name' => 'Ali',
+    'customer_last_name'  => 'Mammadov',
+    'customer_phone'      => '+994501234567',
+    'pickup_address'      => 'Nizami st. 10, apt 5',
+    'parent_region'       => 'AZ',
+    'region'              => 'NASIMI',
+    'products'            => array(array('name' => 'Sneakers', 'quantity' => 1)),
+    // optional: customer_email, pickup_address_second, zip, notes,
+    //           original_tracking_number
+));
+
+echo $return['tracking_number']; // ours
+echo $return['status'];          // OrderStatus::RETURN_REQUESTED
+```
+
+Idempotent on your `return_id` — a repeat replays the request with
+`duplicate` = true — and `return_id` shares one namespace with your orders'
+`order_id`. `region` / `parent_region` are your own references, mapped like a
+home-delivery order's; an unmapped one is accepted with `region_status` =
+`pending_mapping`. Follow the request on the v2 status pool under your
+`return_id`: `return_requested` → `courier_assigned` → `out_for_pickup` →
+`picked_up_return` → … → `received_at_destination_hub_return`
+(`pickup_failed` when a collection attempt fails; the `OrderStatus` constants
+carry every value).
 
 **Migrating from v1:** v1 and v2 are separate contracts served in parallel —
 pick one per integration. The v2 status-pool cursor is a **new id space**: a
